@@ -1,0 +1,48 @@
+PRUEBA: ¿el peso real explica el combustible?  (pendiente = % de combustible extra por cada tonelada extra, dentro de la misma ruta)
+ciclos usados: 3406  ·  rutas (camión x ruta) con >= 15 ciclos: 60
+dispersión del peso dentro de la ruta: real ±9.0 t  ·  reportado ±1.8 t
+
+--- CA01+CA03+CA13+CA24  (2716 ciclos)
+  VIAJE CARGADO  litros:  +0.202 %/t   IC95 [+0.039, +0.349]   -> masa vacía implícita ≈ 259 t
+  RETORNO VACÍO  litros:  +0.043 %/t   IC95 [-0.086, +0.182]   (control: debería ser ~0)
+  velocidad subiendo cargado: -0.218 %/t   IC95 [-0.344, -0.098]  (física: debería ser < 0)
+  velocidad subiendo vacío:   -0.015 %/t   IC95 [-0.087, +0.055]  (control: ~0)
+  con el peso REPORTADO en vez del real: -0.335 %/t   IC95 [-1.455, +0.460]
+
+--- solo CA23  (690 ciclos)
+  VIAJE CARGADO  litros:  +0.190 %/t   IC95 [-0.221, +0.603]   -> masa vacía implícita ≈ 290 t
+  RETORNO VACÍO  litros:  -0.040 %/t   IC95 [-0.494, +0.399]   (control: debería ser ~0)
+  con el peso REPORTADO en vez del real: -4.645 %/t   IC95 [-8.776, -1.064]
+
+--- CA01  (922 ciclos)
+  VIAJE CARGADO  litros:  +0.180 %/t   IC95 [+0.057, +0.302]   -> masa vacía implícita ≈ 317 t
+  RETORNO VACÍO  litros:  +0.085 %/t   IC95 [-0.023, +0.188]   (control: debería ser ~0)
+  velocidad subiendo cargado: -0.243 %/t   IC95 [-0.399, -0.085]  (física: debería ser < 0)
+  velocidad subiendo vacío:   -0.035 %/t   IC95 [-0.127, +0.056]  (control: ~0)
+  con el peso REPORTADO en vez del real: -0.491 %/t   IC95 [-1.333, +0.259]
+
+--- CA03  (102 ciclos)
+  VIAJE CARGADO  litros:  +0.036 %/t   IC95 [-0.455, +0.539]   -> masa vacía implícita ≈ 2573 t
+  RETORNO VACÍO  litros:  -0.269 %/t   IC95 [-0.684, +0.104]   (control: debería ser ~0)
+  con el peso REPORTADO en vez del real: -3.002 %/t   IC95 [-7.226, +0.161]
+
+--- CA13  (783 ciclos)
+  VIAJE CARGADO  litros:  +0.310 %/t   IC95 [-0.171, +0.846]   -> masa vacía implícita ≈ 86 t
+  RETORNO VACÍO  litros:  +0.168 %/t   IC95 [-0.249, +0.654]   (control: debería ser ~0)
+  con el peso REPORTADO en vez del real: -2.207 %/t   IC95 [-6.847, +0.791]
+
+--- CA24  (909 ciclos)
+  VIAJE CARGADO  litros:  +0.108 %/t   IC95 [-0.082, +0.304]   -> masa vacía implícita ≈ 688 t
+  RETORNO VACÍO  litros:  -0.061 %/t   IC95 [-0.216, +0.105]   (control: debería ser ~0)
+  velocidad subiendo cargado: -0.163 %/t   IC95 [-0.341, +0.056]  (física: debería ser < 0)
+  velocidad subiendo vacío:   +0.002 %/t   IC95 [-0.116, +0.118]  (control: ~0)
+  con el peso REPORTADO en vez del real: +0.364 %/t   IC95 [-0.922, +1.378]
+
+Por quintil de peso (desvío respecto a la media de su ruta):
+         peso_rel  L_ida  L_ret    n
+quintil                             
+0          -12.62  -4.57   0.16  544
+1           -4.61  -0.15   0.00  545
+2            0.01   1.13   0.32  541
+3            4.68  -0.08   0.47  543
+4           12.58   3.68  -0.96  543

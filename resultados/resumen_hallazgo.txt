@@ -1,0 +1,48 @@
+Periodo: 15-Aug-2026 a 15-Sep-2026 (31.0 días) · 8747 ciclos · 6 camiones
+Ciclos con ambos pesos (> 0): 8655  (excluidos: 92)
+Peso reportado: media 211.8 t, σ 2.2 t · real: media 234.7 t, σ 16.2 t
+Diferencia por ciclo: media +22.9 t (+10.8 % sobre lo reportado)
+Total del periodo: reportado 1,833 kt · real 2,031 kt · no registrado 198 kt  (≈ 191 kt por mes de 30 días)
+Ciclos con real > reportado: 95.5 %  ·  real > reportado + 20 t: 67.5 %
+Ciclos con real > 260 t: 58  ·  real < 180 t: 154
+toneladas_reales = 0: 20 ciclos · nulos: 38
+
+Sin FR01: diferencia +25.3 t/ciclo (+12.0 %)
+FR01 (cargador frontal, 510 ciclos): reportado 215.5 t · real 199.3 t → -16.1 t/ciclo (al revés)
+
+Por pala:
+      ciclos  reportado   real  dif_pct
+pala                                   
+PH01    1694      211.6  235.6     11.3
+PH02    1667      211.3  238.0     12.6
+PH03    1469      211.4  236.6     11.9
+CF02     815      211.8  239.1     12.9
+CF01     767      211.5  237.0     12.1
+CF03     717      211.5  237.8     12.4
+EX04     673      211.6  235.5     11.3
+FR01     510      215.5  199.3     -7.5
+CF06     343      212.7  233.7      9.9
+
+Por camión:
+        ciclos  reportado   real  no_registrado_kt
+camion                                            
+CA01      1446      211.7  234.7              33.2
+CA03      1551      211.9  234.9              35.7
+CA04      1632      211.7  235.4              38.6
+CA13      1489      211.7  234.6              34.0
+CA23      1199      212.0  232.3              24.3
+CA24      1338      211.7  235.6              31.9
+
+Combustible (ciclos con >= 90 % de telemetría, sin CA04): 66,281 L en 4945 ciclos
+  L cada 100 t con peso reportado: 6.33 · con peso real: 5.71 → el KPI se sobreestima 10.9 %
+
+Telemetría por camión:
+        ciclos  sin_dato  completos  sin_dato_pct
+camion                                           
+CA01      1466       154       1234          10.5
+CA03      1567       663        165          42.3
+CA04      1641         0       1536           0.0
+CA13      1501       247       1090          16.5
+CA23      1227        86       1086           7.0
+CA24      1345         5       1254           0.4
+Total ciclos sin ningún punto: 1155 (13.2 %)
