@@ -1,0 +1,18 @@
+# Datos crudos del reto (no se publican) y salidas intermedias regenerables
+data/
+out/
+*.csv
+*.csv.gz
+*.mat
+*.pkl
+# Figuras: se publican solo las del README; las demás se regeneran con matlab/
+# (las figuras por ciclo llevan el nombre del operador)
+figuras/*
+!figuras/prueba_peso.png
+!figuras/peso_anotado_vs_real.png
+!figuras/cola_carguio.png
+!figuras/reporte_vista.png
+
+# Vista previa local del repositorio
+vista_previa_github.html
+presentacion_overleaf.zip
