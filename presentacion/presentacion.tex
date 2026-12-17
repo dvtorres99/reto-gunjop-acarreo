@@ -1,0 +1,642 @@
+%==============================================================================
+%  Hallazgo en datos de acarreo -- Reto GUNJOP -- Beamer 16:9 -- pdfLaTeX
+%  Duración prevista: 11:00 min (16 diapositivas) + diapositivas de respaldo
+%  Figuras en la carpeta figuras/ (generadas con matlab/ del repositorio)
+%==============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-noitemize,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{appendixnumberbeamer}
+\usepackage{csquotes}
+
+% --- Notas del expositor (tiempo y guion). Para verlas en una segunda
+%     pantalla, quitar el % de las dos líneas siguientes:
+% \usepackage{pgfpages}
+% \setbeameroption{show notes on second screen=right}
+
+%------------------------------------------------------------------------------
+% Estilo
+%------------------------------------------------------------------------------
+\definecolor{azul}{HTML}{0A2A55}
+\definecolor{acento}{HTML}{C25A16}
+\definecolor{gris}{HTML}{5F6B7A}
+\definecolor{fondo}{HTML}{EEF2F7}
+\definecolor{verde}{HTML}{22734A}
+\definecolor{rojo}{HTML}{A3142E}
+
+\usefonttheme{professionalfonts}
+\setbeamercolor{normal text}{fg=black!87,bg=white}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{frametitle}{fg=white,bg=azul}
+\setbeamercolor{block title}{fg=white,bg=azul}
+\setbeamercolor{block body}{fg=black!87,bg=fondo}
+\setbeamercolor{idea}{fg=azul,bg=fondo}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamerfont{block body}{size=\small}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{acento}\raisebox{0.15ex}{\scriptsize$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\color{azul}--}
+\setbeamertemplate{enumerate item}{\color{acento}\bfseries\insertenumlabel.}
+\setbeamertemplate{section in toc}{%
+  {\color{acento}\bfseries\inserttocsectionnumber.}~\inserttocsection\par}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=8mm,dp=3.5mm,leftskip=7mm,rightskip=7mm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle\hfill
+    {\scriptsize\mdseries\color{white!75!azul}\insertsectionhead}%
+  \end{beamercolorbox}%
+  \nointerlineskip{\color{acento}\rule{\paperwidth}{1pt}}}
+
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hskip7mm\tiny\color{gris}%
+    Domingo V. Torres Tanchiva \textbar{} Reto GUNJOP: análisis de datos de acarreo%
+    \hfill\insertframenumber\,/\,\inserttotalframenumber\hskip7mm}\vskip1.8mm}
+
+%------------------------------------------------------------------------------
+% Comandos auxiliares
+%------------------------------------------------------------------------------
+% \figura[opciones]{nombre}: busca figuras/nombre.(pdf|png|jpg).
+% Si no existe, deja un recuadro con el nombre pendiente.
+\newcommand{\figura}[2][width=\linewidth]{%
+  \IfFileExists{figuras/#2.pdf}{\includegraphics[#1,keepaspectratio]{figuras/#2.pdf}}{%
+  \IfFileExists{figuras/#2.png}{\includegraphics[#1,keepaspectratio]{figuras/#2.png}}{%
+  \IfFileExists{figuras/#2.jpg}{\includegraphics[#1,keepaspectratio]{figuras/#2.jpg}}{%
+  \fbox{\parbox[c][18mm][c]{0.9\linewidth}{\centering\scriptsize\itshape
+    Pendiente:\\ \texttt{\detokenize{#2}}}}}}}}
+
+% Cifra destacada
+\newcommand{\dato}[2]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=1.5mm,center,rounded=true]{idea}%
+    {\color{acento}\large\bfseries #1}\\[0.3mm]{\scriptsize #2}%
+  \end{beamercolorbox}}
+
+% Idea principal de la diapositiva
+\newcommand{\idea}[1]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=1.8mm,center,rounded=true]{idea}%
+    \small #1%
+  \end{beamercolorbox}}
+
+% Pie de figura en formato IEEE: "Fig. n. Descripción."
+\newcounter{nfig}
+\newcommand{\pie}[1]{\par\vspace{0.6mm}\refstepcounter{nfig}%
+  {\scriptsize Fig.~\thenfig. #1\par}}
+
+\newcommand{\fuente}[1]{{\tiny\color{gris}#1}}
+
+%------------------------------------------------------------------------------
+\title{Análisis de la operación de acarreo a partir de los datos de despacho
+y telemetría}
+\author{Domingo Varov Torres Tanchiva}
+\date{Lima, 17 de diciembre de 2026}
+
+\begin{document}
+%==============================================================================
+% 1. PORTADA
+%==============================================================================
+\begin{frame}[plain]
+  \centering
+  \vspace*{6mm}
+  {\small\color{azul}\bfseries RETO GUNJOP \textperiodcentered{} ANÁLISIS DE DATOS DE ACARREO}\par\vspace{3mm}
+  {\color{acento}\rule{0.9\linewidth}{1pt}}\par\vspace{2mm}
+  \begin{minipage}{0.92\linewidth}\centering
+    {\Large\bfseries\color{azul}\inserttitle\par}
+  \end{minipage}\par\vspace{2mm}
+  {\color{acento}\rule{0.9\linewidth}{1pt}}\par\vspace{3mm}
+  {\footnotesize Encuentra algo que la operación debería saber y no sabe. Demuéstralo y
+  construye lo necesario para que alguien actúe sobre ello.}
+  \par\vspace{6mm}
+  {\small\textbf{Autor}\\ \insertauthor}
+  \par\vspace{3mm}{\scriptsize\color{gris}\insertdate}
+  \note{Tiempo: 15 s (acumulado 0:15). Presentación y lectura del reto.}
+\end{frame}
+
+%==============================================================================
+% 2. CONTENIDO
+%==============================================================================
+\begin{frame}{Contenido}
+  \large\setlength{\parskip}{3mm}
+  \tableofcontents
+  \note{Tiempo: 15 s (acumulado 0:30). Cinco bloques: datos, hallazgo,
+  verificación, impacto y propuesta.}
+\end{frame}
+
+%==============================================================================
+\section{Datos analizados}
+%==============================================================================
+\begin{frame}{Un mes de operación de acarreo}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.40\linewidth}
+      \dato{8\,747 ciclos}{6 camiones, 15-ago al 15-sep-2026 (31 días)}
+      \vspace{2mm}
+      \dato{2,26 millones}{puntos de telemetría: GPS, velocidad, cota y caudal}
+      \vspace{2mm}
+      \dato{9 equipos de carguío}{palas, excavadora y cargador frontal; 75 destinos}
+    \column{0.57\linewidth}
+      {\small\bfseries\color{azul}Tablas de la base}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{1.2mm}
+        \item \texttt{ciclos}: un registro por viaje (despacho). Incluye dos pesos:
+          \texttt{toneladas} y \texttt{toneladas\_reales}.
+        \item \texttt{telemetria}: posición, velocidad, cota, caudal (L/h) y contador
+          de combustible de cada camión, cada 2 a 10 s.
+      \end{itemize}
+      \vspace{2mm}
+      \centering
+      \begin{tikzpicture}[font=\scriptsize,
+        fase/.style={draw=azul,thick,rounded corners=2pt,align=center,
+                     text width=1.75cm,minimum height=9mm},
+        fl/.style={-{Latex[length=2mm]},thick,acento}]
+        \node[fase,fill=orange!15] (a) at (0,0)    {Carguío\\6,6 min};
+        \node[fase,fill=red!12]    (b) at (2.2,0)  {Viaje cargado\\7,3 min};
+        \node[fase,fill=green!14]  (c) at (4.4,0)  {Descarga\\2,0 min};
+        \node[fase,fill=blue!12]   (d) at (6.6,0)  {Retorno vacío\\8,4 min};
+        \draw[fl] (a) -- (b); \draw[fl] (b) -- (c); \draw[fl] (c) -- (d);
+        \draw[fl] (d.south) -- ++(0,-0.45) -| (a.south);
+      \end{tikzpicture}
+      \pie{Fases de un ciclo y su duración media [Elaboración propia].}
+  \end{columns}
+  \note{Tiempo: 40 s (acumulado 1:10). La telemetría se cruza con los ciclos por
+  camión y por tiempo; así cada punto queda asignado a una fase.}
+\end{frame}
+
+%==============================================================================
+\section{Hallazgo}
+%==============================================================================
+\begin{frame}{El despacho anota un factor fijo, no el peso medido}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.46\linewidth}
+      \centering
+      \begin{tikzpicture}[font=\small]
+        \draw[gray!60] (0,0) -- (5.6,0);
+        \fill[gris]   (0.7,0) rectangle (2.3,3.62);
+        \fill[acento] (3.3,0) rectangle (4.9,4.01);
+        \node[above,font=\small\bfseries] at (1.5,3.62) {211,8 t};
+        \node[above,font=\small\bfseries] at (4.1,4.01) {234,7 t};
+        \node[below,align=center] at (1.5,0) {Despacho\\[-1pt]\scriptsize\texttt{toneladas}};
+        \node[below,align=center] at (4.1,0) {Camión\\[-1pt]\scriptsize\texttt{toneladas\_reales}};
+      \end{tikzpicture}
+      \pie{Peso medio por viaje, 8\,655 ciclos con ambos pesos [Elaboración propia].}
+    \column{0.51\linewidth}
+      \begin{itemize}\small\setlength{\itemsep}{2.2mm}
+        \item El peso del despacho casi no varía: desviación de \textbf{2,2 t},
+          igual con cualquier pala, material, destino o camión.
+        \item El peso del camión cambia en cada viaje: desviación de \textbf{16,2 t}.
+        \item En el \textbf{95,5\,\%} de los viajes el camión lleva más de lo anotado.
+        \item El dato medido ya está en la base, pero el despacho no lo usa.
+      \end{itemize}
+      \vspace{2mm}
+      \idea{\textbf{198 kt} movidas en el mes y no registradas:
+      \textbf{+10,8\,\%} sobre lo reportado.}
+  \end{columns}
+  \note{Tiempo: 50 s (acumulado 2:00). Mensaje central: el registro de producción
+  se basa en un valor nominal, no en una medición.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{La diferencia por equipo de carguío}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.58\linewidth}
+      \centering\footnotesize
+      \renewcommand{\arraystretch}{1.12}
+      \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        \textbf{Equipo} & \textbf{Viajes} & \textbf{t anotadas} & \textbf{t reales} & \textbf{Diferencia} \\
+        \midrule
+        PH02 & 1\,667 & 211,3 & 238,0 & $+12{,}6$\,\% \\
+        PH01 & 1\,694 & 211,6 & 235,6 & $+11{,}3$\,\% \\
+        PH03 & 1\,469 & 211,4 & 236,6 & $+11{,}9$\,\% \\
+        CF02 &    815 & 211,8 & 239,1 & $+12{,}9$\,\% \\
+        CF01 &    767 & 211,5 & 237,0 & $+12{,}1$\,\% \\
+        CF03 &    717 & 211,5 & 237,8 & $+12{,}4$\,\% \\
+        EX04 &    673 & 211,6 & 235,5 & $+11{,}3$\,\% \\
+        CF06 &    343 & 212,7 & 233,7 &  $+9{,}9$\,\% \\
+        \textcolor{rojo}{\textbf{FR01}} & \textcolor{rojo}{510} & \textcolor{rojo}{215,5}
+          & \textcolor{rojo}{\textbf{199,3}} & \textcolor{rojo}{$\boldsymbol{-7{,}5}$\,\%} \\
+        \bottomrule
+      \end{tabular}
+    \column{0.39\linewidth}
+      \vspace{3mm}
+      \dato{8 de 9 equipos}{subregistran entre 10 y 13\,\%}
+      \vspace{2mm}
+      \dato{FR01: al revés}{el cargador frontal se anota con 16 t más de lo que carga}
+      \vspace{2mm}
+      {\scriptsize La diferencia se repite en los 6 camiones: entre 24 y 39 kt no
+      registradas por camión en el mes.\par}
+  \end{columns}
+  \note{Tiempo: 40 s (acumulado 2:40). No es un problema de un equipo ni de un
+  camión: es sistemático. FR01 es la excepción y conviene revisarla aparte.}
+\end{frame}
+
+%==============================================================================
+\section{Verificación}
+%==============================================================================
+\begin{frame}{¿Y si el dato equivocado es el peso del camión?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.485\linewidth}
+      \begin{block}{Diseño de la prueba}
+        \begin{itemize}\setlength{\itemsep}{0.8mm}
+          \item Cada viaje se compara \textbf{solo con viajes de su misma ruta}
+            (mismo camión, equipo y destino): solo cambia la carga.
+          \item Se controla la distancia y los metros subidos.
+          \item Combustible en movimiento ($>5$ km/h), sin huecos de datos.
+          \item 2\,716 viajes con telemetría completa en 60 rutas.
+        \end{itemize}
+      \end{block}
+    \column{0.485\linewidth}
+      \begin{block}{Qué debe ocurrir si el peso es real}
+        \begin{itemize}\setlength{\itemsep}{1.3mm}
+          \item Viaje \textbf{cargado}: más peso implica más combustible y menor
+            velocidad en subida.
+          \item Retorno \textbf{vacío} (control): ningún efecto, porque el camión
+            ya descargó.
+          \item Si el efecto viniera del operador, la hora o el motor,
+            aparecería también de vuelta.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{1mm}
+  \idea{Que dos columnas no coincidan no dice cuál es la correcta: hace falta una
+  prueba que pueda \textbf{refutar} el hallazgo.}
+  \note{Tiempo: 50 s (acumulado 3:30). El retorno vacío es el control natural:
+  comparte operador, hora y camión, pero no la carga.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{El peso real explica el combustible, solo con el camión cargado}
+  \centering
+  \figura[width=0.95\linewidth,height=34mm]{prueba_peso}
+  \pie{Peso real frente a combustible y velocidad, por quintil de peso dentro de
+    cada ruta [Elaboración propia].}
+  \vspace{1mm}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.62\linewidth}
+      \centering\scriptsize
+      \renewcommand{\arraystretch}{1.1}
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        \textbf{Por cada tonelada adicional} & \textbf{Efecto} & \textbf{IC 95\,\%} \\
+        \midrule
+        Combustible, viaje cargado & $\mathbf{+0{,}20}$\,\% & $+0{,}04$ a $+0{,}35$ \\
+        Combustible, retorno vacío (control) & $+0{,}04$\,\% & $-0{,}09$ a $+0{,}18$ \\
+        Velocidad subiendo cargado & $\mathbf{-0{,}22}$\,\% & $-0{,}34$ a $-0{,}10$ \\
+        Peso del despacho en lugar del real & sin relación & $-1{,}46$ a $+0{,}46$ \\
+        \bottomrule
+      \end{tabular}
+    \column{0.35\linewidth}
+      \dato{$-4{,}6$\,\% $\to$ $+3{,}7$\,\%}{combustible cargado del quintil más liviano
+      ($-13$ t) al más pesado ($+13$ t)}
+  \end{columns}
+  \note{Tiempo: 60 s (acumulado 4:30). Resultado central. El efecto aparece solo
+  de ida; el retorno vacío no cambia. El peso del despacho no explica nada
+  porque no varía.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Un viaje típico: 239 t reales frente a 212 t anotadas}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.60\linewidth}
+      \centering
+      \figura[width=\linewidth,height=64mm]{ruta_tipica_CA01}
+      \pie{Ciclo típico de la ruta más usada de CA01, 245 viajes en el mes
+        [Elaboración propia].}
+    \column{0.37\linewidth}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{1.8mm}
+        \item Izquierda: recorrido coloreado por fase.
+        \item Derecha: peso real y anotado, velocidad, cota, caudal y combustible.
+        \item El combustible sube sobre todo en el tramo cargado y en la subida del
+          retorno.
+        \item Se generó una figura así para cada ruta de cada camión
+          (\textbf{281 rutas}).
+      \end{itemize}
+  \end{columns}
+  \note{Tiempo: 40 s (acumulado 5:10). Mostrar el escalón de carga y cómo el
+  combustible acompaña al tramo cargado.}
+\end{frame}
+
+%==============================================================================
+\section{Impacto}
+%==============================================================================
+\begin{frame}{Por qué importa a la operación}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.62\linewidth}
+      \begin{enumerate}\small\setlength{\itemsep}{2mm}
+        \item \textbf{La producción reportada está un 11\,\% por debajo de la real}:
+          afecta el cumplimiento del plan, la producción por equipo y por operador y
+          la conciliación con planta.
+        \item \textbf{El combustible por tonelada aparece un 11\,\% inflado}, y con un
+          peso igual para todos no se pueden comparar rutas ni equipos.
+        \item \textbf{FR01 aparece más productivo de lo que es} ($-8$ kt en el mes).
+        \item \textbf{Nadie controla el llenado}: 58 viajes superan las 260 t y 154
+          están por debajo de 180 t sin que el despacho lo vea.
+      \end{enumerate}
+    \column{0.35\linewidth}
+      \dato{6,33 $\to$ 5,71}{litros cada 100 t: con el peso anotado frente al real}
+      \vspace{2mm}
+      \dato{58 viajes $>$ 260 t}{a contrastar con la capacidad nominal, que no está
+      en los datos}
+  \end{columns}
+  \note{Tiempo: 50 s (acumulado 6:00). El error no es solo contable: impide
+  gestionar el llenado y comparar el costo por ruta.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Un punto ciego adicional: viajes sin ningún dato}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.40\linewidth}
+      \centering\footnotesize
+      \renewcommand{\arraystretch}{1.12}
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        \textbf{Camión} & \textbf{Viajes} & \textbf{Sin datos} \\
+        \midrule
+        \textcolor{rojo}{\textbf{CA03}} & 1\,567 & \textcolor{rojo}{\textbf{663 (42\,\%)}} \\
+        CA13 & 1\,501 & 247 (16\,\%) \\
+        CA01 & 1\,466 & 154 (11\,\%) \\
+        CA23 & 1\,227 &  86 (7\,\%) \\
+        CA24 & 1\,345 &   5 (0,4\,\%) \\
+        CA04 & 1\,641 &   0 \\
+        \bottomrule
+      \end{tabular}\par\vspace{2mm}
+      \idea{\footnotesize En 1 de cada 8 viajes no se sabe por dónde fue el camión,
+      cuánto se detuvo ni cuánto gastó.}
+    \column{0.57\linewidth}
+      \centering
+      \figura[width=\linewidth,height=58mm]{ruta_sin_datos_CA03}
+      \pie{CA03, ruta a BOT-862: el viaje con más datos cubre el 29\,\% del ciclo;
+        en blanco, datos que no llegaron [Elaboración propia].}
+  \end{columns}
+  \note{Tiempo: 45 s (acumulado 6:45). CA04 sí transmite, pero su sensor de
+  caudal marca 0 el 70\,\% del tiempo: su consumo tampoco es confiable.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Demoras: dos tercios del carguío es espera}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.50\linewidth}
+      \centering
+      \begin{tikzpicture}[font=\scriptsize]
+        % barra apilada: 6,5 min = 6,5 cm
+        \fill[rojo!80]    (0,0)   rectangle (3.3,0.9);
+        \fill[gris!60]    (3.3,0) rectangle (4.2,0.9);
+        \fill[verde!80]   (4.2,0) rectangle (6.4,0.9);
+        \node[white,font=\scriptsize\bfseries] at (1.65,0.45) {Cola 3,3 min};
+        \node[font=\tiny] at (3.75,0.45) {0,9};
+        \node[white,font=\scriptsize\bfseries] at (5.3,0.45) {Carga 2,2 min};
+        \node[anchor=north] at (3.75,-0.05) {\tiny maniobra};
+        \draw[thick,azul] (0,1.15) -- (6.4,1.15);
+        \draw[thick,azul] (0,1.05) -- (0,1.25); \draw[thick,azul] (6.4,1.05) -- (6.4,1.25);
+        \node[above,azul,font=\scriptsize\bfseries] at (3.2,1.2) {``Carguío'' según el despacho: 6,5 min};
+      \end{tikzpicture}
+      \pie{Composición media de la fase de carguío, 6\,467 ciclos con telemetría
+        completa [Elaboración propia].}
+      \vspace{1mm}
+      \footnotesize\renewcommand{\arraystretch}{1.1}
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        \textbf{Equipo} & \textbf{Cola (min)} & \textbf{Carga (min)} \\
+        \midrule
+        \textcolor{rojo}{\textbf{FR01}} & \textcolor{rojo}{\textbf{6,7}} & 4,5 \\
+        CF01 & 4,1 & 2,1 \\
+        EX04 & 3,8 & 2,3 \\
+        PH01, PH02, PH03 & 2,9--3,3 & 1,7--1,9 \\
+        \bottomrule
+      \end{tabular}
+    \column{0.47\linewidth}
+      \dato{$\approx$ 480 h-camión}{de cola en carguío en el mes: más que el tiempo de carga}
+      \vspace{1.5mm}
+      \dato{10,3\,\% del combustible}{se quema con el camión detenido (7\,680 L de 74\,795 L)}
+      \vspace{1.5mm}
+      \dato{147 h de paradas}{en el retorno, concentradas en los cambios de turno (06 h y 18 h)}
+  \end{columns}
+  \note{Tiempo: 60 s (acumulado 7:45). El despacho no separa la cola de la carga.
+  La cola es de 4 a 5 min a toda hora: sugiere más camiones de los que las palas
+  pueden cargar; confirmarlo requiere la flota completa.
+  Con los 6 camiones de la base la cola parece nula: la generan camiones que no
+  están en los datos.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Qué se descartó}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}p{0.36\linewidth} p{0.58\linewidth}@{}}
+    \toprule
+    \textbf{Parecía un hallazgo} & \textbf{Por qué se descartó} \\
+    \midrule
+    Consumo fantasma: saltos de 700 a 4\,600 L en el contador
+      & Ocurren tras huecos de transmisión de 1,4 a 34 h: el contador siguió sumando sin transmitir \\
+    CA04 es el camión más eficiente
+      & Su caudal marca 0 incluso a más de 20 km/h: es un sensor dañado \\
+    Las rutas de la excavadora EX04 desperdician combustible
+      & Sus ciclos duran el doble y van más lejos: sin normalizar por distancia no es desperdicio \\
+    ``Mejor'' y ``peor'' recorrido por tiempo
+      & Suponía una ruta normal que los datos no justifican; las diferencias eran paradas dentro del ciclo \\
+    Conversión de toneladas húmedas a secas
+      & El peso anotado no sigue al real ($\pm1{,}8$ t frente a $\pm9$ t por ruta) y FR01 va al revés \\
+    \bottomrule
+  \end{tabular}
+  \note{Tiempo: 40 s (acumulado 8:25). Mostrar que se buscaron explicaciones
+  alternativas antes de afirmar el hallazgo.}
+\end{frame}
+
+%==============================================================================
+\section{Propuesta}
+%==============================================================================
+\begin{frame}{Qué hacer: usar lo que ya se mide}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.485\linewidth}
+      \begin{block}{Acciones, de la más barata a la más cara}
+        \begin{enumerate}\setlength{\itemsep}{0.6mm}
+          \item Registrar \texttt{toneladas\_reales} en el despacho y recalcular
+            los indicadores.
+          \item Revisar el carguío con FR01, donde se anota de más.
+          \item Corregir la telemetría de CA03 y CA13 y el caudal de CA04 y CA23.
+          \item Fijar un rango de llenado por equipo.
+          \item Reasignar camiones por pala para reducir la cola (FR01, CF01, EX04).
+        \end{enumerate}
+      \end{block}
+    \column{0.485\linewidth}
+      \begin{block}{Herramientas construidas}
+        \begin{itemize}\setlength{\itemsep}{0.8mm}
+          \item \texttt{sql/10\_reporte\_peso.sql}: consulta diaria; toneladas no
+            registradas por día, equipo y camión.
+          \item \texttt{reporte\_operacion.py}: reporte de una página con el peso no
+            registrado, el combustible por ruta, la telemetría que no llega y los
+            viajes para revisar.
+          \item 281 figuras por camión y ruta para revisar el detalle.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{2mm}
+  \idea{No hace falta instalar sensores: la medición existe y solo falta usarla.}
+  \note{Tiempo: 50 s (acumulado 9:15). La primera acción no cuesta nada: cambiar
+  la fuente del dato en el despacho.}
+\end{frame}
+
+%==============================================================================
+\section{Conclusiones}
+%==============================================================================
+\begin{frame}{Conclusiones}
+  \begin{enumerate}\small\setlength{\itemsep}{2.2mm}
+    \item El despacho registra un factor fijo de \textbf{212 t} por viaje mientras los
+      camiones miden \textbf{235 t} en promedio: \textbf{198 kt} no registradas en un mes.
+    \item El peso medido es físico: explica el combustible y la velocidad del viaje
+      \textbf{cargado} y no del retorno vacío.
+    \item El error afecta la producción reportada, el costo por tonelada y el control
+      del llenado; con FR01 ocurre al revés.
+    \item El \textbf{13\,\%} de los viajes no tiene telemetría (42\,\% en CA03), lo que
+      limita cualquier control de combustible o demoras.
+    \item En el carguío, el camión pasa \textbf{3,3 min en cola} y 2,2 min cargando:
+      unas 480 horas-camión de espera en el mes.
+    \item Se dejó una consulta diaria, un reporte y figuras por ruta para que la
+      operación actúe.
+  \end{enumerate}
+  \note{Tiempo: 50 s (acumulado 10:05). Una frase por conclusión.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Limitaciones y trabajo futuro}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.485\linewidth}
+      \begin{block}{Limitaciones}
+        \begin{itemize}\setlength{\itemsep}{1.3mm}
+          \item Efecto pequeño frente al ruido de cada viaje: claro en el conjunto y
+            en CA01, no significativo por separado en CA13, CA23 y CA24.
+          \item Un solo mes de datos.
+          \item Se desconoce qué peso usa la empresa para pagar o conciliar.
+          \item La capacidad nominal de los camiones no está en los datos.
+        \end{itemize}
+      \end{block}
+    \column{0.485\linewidth}
+      \begin{block}{Trabajo futuro}
+        \begin{itemize}\setlength{\itemsep}{1.3mm}
+          \item Contrastar ambos pesos con la balanza de planta o con los stocks.
+          \item Repetir la prueba con varios meses y más camiones.
+          \item Normalizar el combustible por distancia y pendiente por ruta.
+          \item Obtener la flota completa y los estados de demora del despacho
+            para dimensionar la cola y las paradas.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \note{Tiempo: 40 s (acumulado 10:45). La primera pregunta para la operación es
+  qué peso se usa para pagar y conciliar.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\Huge\bfseries\color{azul}Muchas gracias}\par\vspace{4mm}
+  {\color{acento}\rule{0.35\linewidth}{1.2pt}}\par\vspace{4mm}
+  {\large Domingo Varov Torres Tanchiva}\par\vspace{2mm}
+  {\small\color{gris}Reto GUNJOP \textperiodcentered{} Análisis de datos de acarreo}
+  \vfill
+  \note{Tiempo: 5 s (acumulado 10:50).}
+\end{frame}
+
+%==============================================================================
+\appendix
+\section*{Respaldo}
+%==============================================================================
+\begin{frame}{Prueba del peso por camión}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\linewidth}
+      \centering\footnotesize
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{@{}lrcc@{}}
+        \toprule
+        \textbf{Camión} & \textbf{Viajes} & \textbf{Cargado (\%/t)} & \textbf{IC 95\,\%} \\
+        \midrule
+        CA01 & 922 & $+0{,}18$ & $+0{,}06$ a $+0{,}30$ \\
+        CA24 & 909 & $+0{,}11$ & $-0{,}08$ a $+0{,}30$ \\
+        CA13 & 783 & $+0{,}31$ & $-0{,}17$ a $+0{,}85$ \\
+        CA03 & 102 & $+0{,}04$ & $-0{,}46$ a $+0{,}54$ \\
+        CA23 & 690 & $+0{,}19$ & $-0{,}22$ a $+0{,}60$ \\
+        \midrule
+        \textbf{Conjunto}$^{*}$ & \textbf{2\,716} & $\mathbf{+0{,}20}$ & $+0{,}04$ a $+0{,}35$ \\
+        \bottomrule
+      \end{tabular}\par\vspace{1mm}
+      {\scriptsize $^{*}$CA01, CA03, CA13 y CA24. CA04 excluido (caudal dañado); CA23
+      aparte (caudal bajo).}
+    \column{0.45\linewidth}
+      \centering\footnotesize
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{@{}rrr@{}}
+        \toprule
+        \textbf{Peso vs. ruta} & \textbf{Cargado} & \textbf{Vacío} \\
+        \midrule
+        $-12{,}6$ t & $-4{,}6$\,\% & $+0{,}2$\,\% \\
+        $-4{,}6$ t  & $-0{,}2$\,\% & $0{,}0$\,\% \\
+        $0{,}0$ t   & $+1{,}1$\,\% & $+0{,}3$\,\% \\
+        $+4{,}7$ t  & $-0{,}1$\,\% & $+0{,}5$\,\% \\
+        $+12{,}6$ t & $+3{,}7$\,\% & $-1{,}0$\,\% \\
+        \bottomrule
+      \end{tabular}\par\vspace{1mm}
+      {\scriptsize Combustible por quintil de peso, en desvío respecto a la media de
+      su ruta.}
+  \end{columns}
+  \vspace{2mm}
+  \fuente{Intervalos de confianza por \textit{bootstrap} (400 remuestreos). Fuente:
+  \texttt{scripts/prueba\_peso.py}.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Consumo y calidad de datos por camión}
+  \centering
+  \figura[width=0.92\linewidth,height=60mm]{consumo_flota}
+  \pie{Consumo estimado del mes y ciclos según los datos recibidos. El valor de CA04
+    no es confiable por la falla de su sensor de caudal [Elaboración propia].}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Principales irregularidades de los datos}
+  \centering\scriptsize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}p{0.08\linewidth} p{0.58\linewidth} p{0.26\linewidth}@{}}
+    \toprule
+    \textbf{N.\textsuperscript{o}} & \textbf{Irregularidad} & \textbf{Tratamiento} \\
+    \midrule
+    C1 & \texttt{toneladas} casi constante (factor fijo) & Hallazgo principal \\
+    C2 & FR01: peso anotado mayor que el real & Revisar aparte \\
+    C3 & 20 ciclos con \texttt{toneladas\_reales} = 0 & Excluidos \\
+    C7 & 86 huecos entre ciclos, 886 h en total & Sin explicar en los datos \\
+    T1 & 1\,155 ciclos sin telemetría (42\,\% en CA03) & Punto ciego \\
+    T2 & CA13 y CA23 sin cota; CA23 sin rumbo & Sin pendiente \\
+    T3 & Contador de combustible corrupto en CA13 y CA23 & Se usa la integral del caudal \\
+    T4 & Caudal de CA04 en 0 el 70\,\% del tiempo & Excluido del consumo \\
+    \bottomrule
+  \end{tabular}\par\vspace{2mm}
+  \fuente{Inventario completo de 29 irregularidades en \texttt{IRREGULARIDADES.md}.}
+\end{frame}
+
+%------------------------------------------------------------------------------
+\begin{frame}{Datos que mejorarían el análisis}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}p{0.40\linewidth} p{0.54\linewidth}@{}}
+    \toprule
+    \textbf{Dato} & \textbf{Para qué serviría} \\
+    \midrule
+    Flota completa por pala & Saber si sobran camiones y reasignarlos \\
+    Estados de demora del despacho & Separar paradas justificadas de las que no lo son \\
+    Capacidad nominal de los camiones & Saber si los viajes de más de 260 t son sobrecarga \\
+    Balanza de planta o de stocks & Confirmar cuál de los dos pesos es el correcto \\
+    Horas de motor y de ralentí & Medir el ralentí sin depender del caudal \\
+    Precio del diésel & Expresar los litros en soles \\
+    Pases por carga de cada pala & Explicar las diferencias de tiempo de carga \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\end{document}
